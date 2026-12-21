@@ -49,7 +49,6 @@ def get_task(task_id: int):
         detail="Task not found"
     )
 
-
 # Create a new task
 @app.post("/tasks", response_model=Task, status_code=201)
 def create_task(task: Task):
