@@ -1,5 +1,5 @@
+
 from fastapi import FastAPI, HTTPException
-from fastapi import FastAPI
 from pydantic import BaseModel
 
 # Create FastAPI application
@@ -32,47 +32,37 @@ def health():
 
 
 # Get all tasks
-# response_model validates and documents the response
 @app.get("/tasks", response_model=list[Task])
 def get_tasks():
     return tasks
-from fastapi import FastAPI, HTTPException
+
 
 # Get a single task by its ID
 @app.get("/tasks/{task_id}", response_model=Task)
 def get_task(task_id: int):
-    # Search for the task with the matching ID
     for task in tasks:
         if task["id"] == task_id:
             return task
 
-    # Return 404 if the task does not exist
     raise HTTPException(
         status_code=404,
         detail="Task not found"
     )
 
-# Get a single task by ID
-@app.get("/tasks/{task_id}", response_model=Task)
-def get_task(task_id: int):
-
-    # Find the task with the matching ID
-    for task in tasks:
-        if task["id"] == task_id:
-            return task
-
-    # If task ID does not exist, return 404 error
-    raise HTTPException(
-        status_code=404,
-        detail="Task not found"
-    )
 
 # Create a new task
 @app.post("/tasks", response_model=Task, status_code=201)
 def create_task(task: Task):
 
-    # Add the new task to the tasks list
+    # Check for duplicate task ID
+    for existing_task in tasks:
+        if existing_task["id"] == task.id:
+            raise HTTPException(
+                status_code=400,
+                detail="Task ID already exists"
+            )
+
+    # Add new task
     tasks.append(task.model_dump())
 
-    # Return the newly created task
     return task
