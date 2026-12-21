@@ -1,33 +1,29 @@
 
 from fastapi import FastAPI
-from fastapi.responses import Response
+from pydantic import BaseModel
 
-app = FastAPI()
-
-# GET API
-@app.get("/")
-def home():
-    return {"message": "Hello, FastAPI!"}
-
-
-# Favicon API
-@app.get("/favicon.ico", include_in_schema=False)
-def favicon():
-    return Response(status_code=204)
+# Create FastAPI application
+app = FastAPI(
+    title="Task Tracker API",
+    description="A simple API to manage tasks",
+    version="1.0.0"
+)
 
 
-# POST API
-@app.post("/users")
-def create_user(name: str, age: int):
-    return {
-        "message": "User created successfully",
-        "name": name,
-        "age": age
-    }
+# Pydantic model for task validation
+class Task(BaseModel):
+    id: int
+    title: str
+    done: bool
 
-from fastapi import FastAPI
 
-app = FastAPI()
+# Sample task data
+tasks = [
+    {"id": 1, "title": "Learn Python", "done": True},
+    {"id": 2, "title": "Learn FastAPI", "done": False},
+    {"id": 3, "title": "Build Task Tracker", "done": False}
+]
+
 
 # Health check endpoint
 @app.get("/health")
@@ -35,23 +31,8 @@ def health():
     return {"status": "ok"}
 
 
-# Tasks endpoint
-@app.get("/tasks")
+# Get all tasks
+# response_model validates and documents the response
+@app.get("/tasks", response_model=list[Task])
 def get_tasks():
-    return [
-        {
-            "id": 1,
-            "title": "Learn Python",
-            "done": True
-        },
-        {
-            "id": 2,
-            "title": "Learn FastAPI",
-            "done": False
-        },
-        {
-            "id": 3,
-            "title": "Build Task Tracker",
-            "done": False
-        }
-    ]
+    return tasks
