@@ -13,8 +13,7 @@ app = FastAPI(
 )
 @app.get("/")
 def home():
-    return {"app_name": os.getenv("APP_NAME")}
-
+    return {"app_name": os.getenv("APP_NAME", "Task Tracker")}
 
 # Pydantic model for task validation
 class Task(BaseModel):
