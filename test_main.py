@@ -49,3 +49,27 @@ def test_create_task():
 
     assert response.status_code == 201
     assert response.json() == new_task
+
+    #Test 6: Empty title should return 422
+def test_create_task_empty_title():
+    response = client.post(
+        "/tasks",
+        json={"id": 5, "title": "", "done": False}
+    )
+    assert response.status_code == 422
+
+    #Test 7: Title longer than 100 characters should return 422
+def test_create_task_long_title():
+    response = client.post(
+        "/tasks",
+        json={"id": 6, "title": "A" * 101, "done": False}
+    )
+    assert response.status_code == 422
+
+    #Test 8: ID zero should return 422
+def test_create_task_zero_id():
+    response = client.post(
+        "/tasks",
+        json={"id": 0, "title": "Valid Task", "done": False}
+    )
+    assert response.status_code == 422

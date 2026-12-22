@@ -1,6 +1,9 @@
-
+import os
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+load_dotenv()
 
 # Create FastAPI application
 app = FastAPI(
@@ -8,13 +11,16 @@ app = FastAPI(
     description="A simple API to manage tasks",
     version="1.0.0"
 )
+@app.get("/")
+def home():
+    return {"app_name": os.getenv("APP_NAME")}
 
 
 # Pydantic model for task validation
 class Task(BaseModel):
-    id: int
-    title: str
-    done: bool
+    id: int = Field(gt=0)
+    title: str = Field(min_length=1, max_length=100)
+    done: bool = False
 
 
 # Sample task data
